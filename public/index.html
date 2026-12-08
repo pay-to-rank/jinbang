@@ -374,7 +374,7 @@ footer .ft-title{color:var(--ink);font-family:var(--serif);font-weight:900;font-
 /* ================= 工具 ================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => Number(n).toLocaleString('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmt = n => { const v = Number(n); return Number.isInteger(v) ? v.toLocaleString('zh-CN') : v.toLocaleString('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2}); };
 const relTime = iso => {
   if (!iso) return '';
   const d = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -424,7 +424,7 @@ function renderStats(){
   countUp($('#stCount'), s.count, '', true);
   countUp($('#stTotal'), s.total, '¥ ');
   $('#stThreshold').textContent = state.sites.length >= s.cap
-    ? '¥ ' + fmt(s.threshold + 1) : '¥ 5.00 起';
+    ? '¥ ' + fmt(s.threshold + 1) : '¥ 5 起';
   $('#boardMeta').textContent = `刚刚更新 · 在榜 ${state.sites.length} 席 · 待审核 ${s.waiting} 个`;
 }
 
@@ -432,7 +432,7 @@ function renderList(){
   const list = state.sites.slice(0, 100);
   const ol = $('#list');
   if (!list.length){
-    ol.innerHTML = `<li class="empty"><b>虚位以待</b><p>榜单尚且空空如也。<br>首笔出价 ¥5.00，即可登上榜首。</p></li>`;
+    ol.innerHTML = `<li class="empty"><b>虚位以待</b><p>榜单尚且空空如也。<br>首笔出价 ¥5，即可登上榜首。</p></li>`;
     return;
   }
   ol.innerHTML = list.map((s, i) => {
@@ -473,7 +473,7 @@ function refreshPayBtn(){
   payBtn.disabled = !(valid && agreed);
   payBtn.textContent = valid && !full ? `去支付宝支付 ¥${fmt(v)}` : (full ? '出价低于门槛，无法上榜' : '填写完成后去支付');
   const p = $('#predict');
-  if (isNaN(v) || v < 5){ p.className = 'predict'; p.textContent = v ? '出价需不低于 ¥5.00' : ''; return; }
+  if (isNaN(v) || v < 5){ p.className = 'predict'; p.textContent = v ? '出价需不低于 ¥5' : ''; return; }
   if (full){ p.className = 'predict bad'; p.textContent = `榜单已满，末位 ¥${fmt(threshold())}，新出价需至少 ¥${fmt(threshold() + 1)}`; return; }
   const r = predictRank(v);
   if (r === 1){ p.className = 'predict hot'; p.textContent = state.sites.length ? '此价将登榜首' : '首笔出价，将登榜首'; }
